@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rt9eDsJ6y/BwEB8kyDEyr3UbEc5d/jcQA8jC5y4wYrA='; style-src 'sha256-CagFxfIl4LrSzzigzbE92+HzOqKqRbe1XnNLFBYHzRY='; form-action 'none'; base-uri 'none'">
+  <title>メルカリ利益計算 | tokimaru lab</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+  color: #202d28;
+  background: #f2f5f1;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 42rem; margin: auto; padding: 1.75rem 1rem 2.5rem; }
+header { margin-bottom: 1.4rem; }
+.brand { color: #426752; font-size: .83rem; font-weight: 700; letter-spacing: .12em; margin: 0 0 .35rem; }
+h1 { font-size: clamp(1.65rem, 6vw, 2.35rem); margin: 0; line-height: 1.2; }
+.intro, .help { color: #4b5c52; font-size: .86rem; line-height: 1.6; }
+.intro { margin: .65rem 0 0; }
+.card { border: 1px solid #dce5de; border-radius: 1.1rem; padding: clamp(.9rem, 3.8vw, 1.5rem); background: #fff; }
+.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; }
+h2 { font-size: 1.12rem; margin: 0; }
+button {
+  min-height: 44px;
+  border: 1px solid #c4d4c8;
+  border-radius: .65rem;
+  background: #f6f9f6;
+  color: #28543d;
+  padding: .35rem .7rem;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: #e8f2eb; }
+.help { margin: .5rem 0 .8rem; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem .7rem; }
+.sale { grid-column: 1 / -1; }
+label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: .35rem; }
+small { color: #426752; background: #eaf2eb; padding: .1rem .35rem; border-radius: .25rem; margin-left: .2rem; }
+.control { display: flex; align-items: center; gap: .35rem; border: 1px solid #c5d4c8; border-radius: .65rem; padding-right: .6rem; background: #f8faf8; }
+.control span { font-size: .85rem; color: #4b5c52; }
+input { min-width: 0; width: 100%; min-height: 46px; font: inherit; color: inherit; background: transparent; border: 0; border-radius: .65rem; padding: .55rem .65rem; }
+input::placeholder { color: #63776a; }
+:focus-visible { outline: 2px solid #2b7150; outline-offset: 2px; }
+.control:has([aria-invalid="true"]) { border-color: #ad3126; }
+.error { margin: .3rem 0 0; font-size: .78rem; color: #a62921; overflow-wrap: anywhere; }
+.result { margin-top: .85rem; background: #183d2d; color: #fff; border-color: #183d2d; }
+dl { margin: .5rem 0 0; }
+dl div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: .5rem; padding: .5rem 0; border-bottom: 1px solid #557464; }
+dt { color: #e0eee5; font-size: .9rem; }
+dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.profit dd { font-size: clamp(1.6rem, 6vw, 2.3rem); }
+.result[data-loss="true"] .profit dd { color: #ffd0ba; }
+#status, .note { color: #e0eee5; font-size: .8rem; line-height: 1.6; margin: .7rem 0 0; }
+@media (max-width: 17rem) { .fields { grid-template-columns: 1fr; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.caution { margin: .7rem 0 0; padding: .55rem .7rem; border-radius: .6rem; background: #24503c; color: #fff; font-size: .85rem; font-weight: 700; line-height: 1.6; }
+.guide { margin-top: .85rem; }
+.links { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.links a { display: flex; align-items: center; min-height: 44px; padding: .5rem .8rem; border: 1px solid #c4d4c8; border-radius: .65rem; background: #f6f9f6; color: #1f5a3c; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.links a:hover { background: #e8f2eb; }
+.disclaimer { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid #c9d6cc; }
+.disclaimer p { margin: 0; color: #36463d; font-size: .85rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">tokimaru lab</p>
+      <h1>メルカリ利益計算</h1>
+      <p class="intro">販売価格と費用を入力すると、手元に残る金額がわかります。</p>
+    </header>
+    <form id="calculator" class="card" autocomplete="off">
+      <div class="heading">
+        <h2>販売条件</h2>
+        <button type="reset">入力リセット</button>
+      </div>
+      <p id="input-help" class="help">費用の空欄は0円、手数料率の空欄は10％で計算します。</p>
+      <div class="fields">
+        <div class="field sale">
+          <label for="sale">販売価格 <small>必須</small></label>
+          <div class="control"><input id="sale" type="text" inputmode="numeric" placeholder="0" required aria-describedby="input-help sale-error"><span aria-hidden="true">円</span></div>
+          <p id="sale-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="purchase">仕入れ価格</label>
+          <div class="control"><input id="purchase" type="text" inputmode="numeric" placeholder="0" aria-describedby="purchase-error"><span aria-hidden="true">円</span></div>
+          <p id="purchase-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="rate">販売手数料率</label>
+          <div class="control"><input id="rate" type="text" inputmode="decimal" value="10" aria-describedby="rate-error"><span aria-hidden="true">％</span></div>
+          <p id="rate-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="shipping">送料</label>
+          <div class="control"><input id="shipping" type="text" inputmode="numeric" placeholder="0" aria-describedby="shipping-error"><span aria-hidden="true">円</span></div>
+          <p id="shipping-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="packing">梱包費</label>
+          <div class="control"><input id="packing" type="text" inputmode="numeric" placeholder="0" aria-describedby="packing-error"><span aria-hidden="true">円</span></div>
+          <p id="packing-error" class="error" hidden></p>
+        </div>
+      </div>
+    </form>
+    <section class="result card" aria-labelledby="result-title">
+      <h2 id="result-title">計算結果</h2>
+      <dl>
+        <div class="profit"><dt>最終利益</dt><dd id="profit">—</dd></div>
+        <div><dt>利益率</dt><dd id="margin">—</dd></div>
+        <div><dt>販売手数料</dt><dd id="fee">—</dd></div>
+      </dl>
+      <p id="status" role="status" aria-atomic="true">販売価格を入力すると結果が表示されます。</p>
+      <p class="note">本ツールでは、販売手数料の1円未満を切り捨てて概算しています。利益率は最終利益 ÷ 販売価格で求め、小数第1位まで表示します。</p>
+      <p class="note spec">本ツールは販売価格全体をもとに手数料を計算します。梱包・発送たのメル便など、配送方法によって手数料の計算方法が異なる場合があります。</p>
+      <p class="caution">送料・梱包費などの経費の入れ忘れにご注意ください。</p>
+    </section>
+    <section class="guide card" aria-labelledby="guide-title">
+      <h2 id="guide-title">副業の売上・経費・利益をまとめて管理したい方へ</h2>
+      <ul class="links">
+        <li><a href="https://tokimaru-lab.booth.pm/items/9211026" target="_blank" rel="noopener noreferrer">無料お試し版（BOOTH）</a></li>
+        <li><a href="https://note.com/tokimaru_lab/n/ne9a98863c227" target="_blank" rel="noopener noreferrer">使い方ガイド（note）</a></li>
+      </ul>
+    </section>
+    <noscript><p>計算するにはブラウザのJavaScriptを有効にしてください。</p></noscript>
+    <footer class="disclaimer">
+      <p>本ツールはtokimaru labが独自に制作した非公式ツールです。株式会社メルカリとは関係ありません。計算結果は目安です。最新の販売手数料・送料等はメルカリ公式情報をご確認ください。</p>
+    </footer>
+  </main>
+  <script>
+"use strict";
+
+const maximumAmount = 999_999_999;
+const yen = new Intl.NumberFormat("ja-JP");
+const percent = new Intl.NumberFormat("ja-JP", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "negative",
+});
+const form = document.querySelector("#calculator");
+const fields = Array.from(form.querySelectorAll("input"));
+const result = document.querySelector(".result");
+const profitOutput = document.querySelector("#profit");
+const marginOutput = document.querySelector("#margin");
+const feeOutput = document.querySelector("#fee");
+const status = document.querySelector("#status");
+
+function readField(field) {
+  const value = field.value.trim().replace(/[０-９．]/g, (character) =>
+    String.fromCharCode(character.charCodeAt(0) - 0xFEE0)
+  );
+
+  if (field.id === "rate") {
+    if (value === "") return { value: 1000 };
+    if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(value) || Number(value) > 100) {
+      return { error: "0〜100％で、小数第2位まで入力してください。" };
+    }
+    const [whole, fraction = ""] = value.split(".");
+    return { value: Number(whole) * 100 + Number(fraction.padEnd(2, "0")) };
+  }
+
+  if (value === "") return { value: field.required ? null : 0 };
+  if (!/^\d+$/.test(value) || Number(value) > maximumAmount) {
+    return { error: "0〜999,999,999の整数を入力してください。" };
+  }
+  return { value: Number(value) };
+}
+
+function updateResults() {
+  const values = {};
+  let hasError = false;
+  for (const field of fields) {
+    const { value, error } = readField(field);
+    const message = document.getElementById(field.id + "-error");
+    message.textContent = error ?? "";
+    message.hidden = !error;
+    if (error) {
+      field.setAttribute("aria-invalid", "true");
+      hasError = true;
+    } else {
+      field.removeAttribute("aria-invalid");
+    }
+    values[field.id] = value;
+  }
+
+  const { sale, purchase, rate, shipping, packing } = values;
+  if (hasError || sale === null) {
+    profitOutput.textContent = marginOutput.textContent = feeOutput.textContent = "—";
+    result.dataset.loss = "false";
+    status.classList.remove("visually-hidden");
+    status.textContent = hasError
+      ? "入力内容を確認してください。"
+      : "販売価格を入力すると結果が表示されます。";
+    return;
+  }
+
+  // 手数料率を0.01％単位の整数で扱い、円未満の切り捨て誤差を避ける。
+  const fee = Math.floor((sale * rate) / 10_000);
+  const profit = sale - purchase - fee - shipping - packing;
+  profitOutput.textContent = yen.format(profit) + " 円";
+  feeOutput.textContent = yen.format(fee) + " 円";
+  marginOutput.textContent = sale === 0 ? "—" : percent.format(profit / sale);
+  result.dataset.loss = String(profit < 0);
+  status.textContent = sale === 0
+    ? "販売価格が0円のため、利益率は表示できません。"
+    : `最終利益 ${profitOutput.textContent}、利益率 ${marginOutput.textContent}`;
+  status.classList.toggle("visually-hidden", sale !== 0);
+}
+
+form.addEventListener("input", updateResults);
+form.addEventListener("submit", (event) => event.preventDefault());
+form.addEventListener("reset", (event) => {
+  event.preventDefault();
+  for (const field of fields) field.value = field.defaultValue;
+  updateResults();
+});
+updateResults();
+</script>
+</body>
+</html>
