@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rt9eDsJ6y/BwEB8kyDEyr3UbEc5d/jcQA8jC5y4wYrA='; style-src 'sha256-CagFxfIl4LrSzzigzbE92+HzOqKqRbe1XnNLFBYHzRY='; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rt9eDsJ6y/BwEB8kyDEyr3UbEc5d/jcQA8jC5y4wYrA='; style-src 'sha256-qCbgKI3oGnx9b6bdIRBL+JwXPyk3WJie3+HxYLlrTe0='; form-action 'none'; base-uri 'none'">
   <title>メルカリ利益計算 | tokimaru lab</title>
   <style>
 :root {
@@ -66,6 +66,13 @@ dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .links a:hover { background: #e8f2eb; }
 .disclaimer { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid #c9d6cc; }
 .disclaimer p { margin: 0; color: #36463d; font-size: .85rem; line-height: 1.7; }
+.next { margin: .7rem 0 0; color: #e0eee5; font-size: .85rem; line-height: 1.6; }
+.next a { color: #fff; font-weight: 700; text-underline-offset: .2em; margin-left: .25rem; }
+.guide-lead { color: #4b5c52; font-size: .86rem; line-height: 1.6; margin: .5rem 0 0; }
+.links a { flex-wrap: wrap; column-gap: .5rem; }
+.links a.primary { background: #1f5a3c; border-color: #1f5a3c; color: #fff; }
+.links a.primary:hover { background: #18482f; }
+.plan { font-size: .8rem; font-weight: 400; text-decoration: none; display: inline-block; }
 </style>
 </head>
 <body>
@@ -120,12 +127,15 @@ dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
       <p class="note">本ツールでは、販売手数料の1円未満を切り捨てて概算しています。利益率は最終利益 ÷ 販売価格で求め、小数第1位まで表示します。</p>
       <p class="note spec">本ツールは販売価格全体をもとに手数料を計算します。梱包・発送たのメル便など、配送方法によって手数料の計算方法が異なる場合があります。</p>
       <p class="caution">送料・梱包費などの経費の入れ忘れにご注意ください。</p>
+      <p class="next">売れた後の売上・経費の記録や月ごとの利益の集計は、収支管理シートでまとめて管理できます。<a href="#guide-title">無料お試し版の案内を見る</a></p>
     </section>
     <section class="guide card" aria-labelledby="guide-title">
       <h2 id="guide-title">副業の売上・経費・利益をまとめて管理したい方へ</h2>
+      <p class="guide-lead">Googleスプレッドシートの収支管理シートです。まずは無料お試し版でお試しください。</p>
       <ul class="links">
-        <li><a href="https://tokimaru-lab.booth.pm/items/9211026" target="_blank" rel="noopener noreferrer">無料お試し版（BOOTH）</a></li>
-        <li><a href="https://note.com/tokimaru_lab/n/ne9a98863c227" target="_blank" rel="noopener noreferrer">使い方ガイド（note）</a></li>
+        <li><a class="primary" href="https://tokimaru-lab.booth.pm/items/9211026" target="_blank" rel="noopener noreferrer">無料お試し版（BOOTH）<span class="plan">0円・売上・経費 各15件まで</span></a></li>
+        <li><a href="https://tokimaru-lab.booth.pm/items/9210775" target="_blank" rel="noopener noreferrer">有料版（BOOTH）<span class="plan">980円・売上・経費 各1,000件まで</span></a></li>
+        <li><a href="https://note.com/tokimaru_lab/n/ne9a98863c227" target="_blank" rel="noopener noreferrer">無料シートの使い方（note）</a></li>
       </ul>
     </section>
     <noscript><p>計算するにはブラウザのJavaScriptを有効にしてください。</p></noscript>
